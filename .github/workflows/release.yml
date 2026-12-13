@@ -1,0 +1,62 @@
+name: release
+
+# 打一個 vX.Y.Z tag 就自動 build、打包、產生 SHA256 校驗清單並建立 Release。
+# app 的自動更新會抓這個 Release 的 zip + SHA256SUMS.txt。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write   # 建立 Release 需要寫入權限
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish (win-x64, self-contained)
+        shell: pwsh
+        run: |
+          # 版本號取自 tag（去掉開頭的 v），嵌進組件，確保與 Release 版本一致。
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          dotnet publish VScanHostCheck.csproj -c Release -r win-x64 `
+            --self-contained true -p:PublishSingleFile=false -p:Version=$ver -o publish
+
+      # 可選簽章：在 repo secrets 設定 SIGN_PFX_BASE64 與 SIGN_PFX_PASSWORD 後才會簽。
+      # 未設定時發行版為「未簽章」，app 自動更新仍可用（會提示未簽章並要求確認）。
+      - name: Sign (optional)
+        if: ${{ env.SIGN_PFX_BASE64 != '' }}
+        env:
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllBytes("sign.pfx", [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+          $st = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+                Sort-Object FullName -Descending | Select-Object -First 1
+          & $st.FullName sign /f sign.pfx /p $env:SIGN_PFX_PASSWORD `
+            /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
+            publish\VScanHostCheck.exe
+          Remove-Item sign.pfx
+
+      - name: Package zip + checksums
+        shell: pwsh
+        run: |
+          $zip = "VScanHostCheck-win-x64.zip"
+          Compress-Archive -Path publish\* -DestinationPath $zip -Force
+          $h = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$h  $zip" | Out-File -Encoding ascii SHA256SUMS.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            VScanHostCheck-win-x64.zip
+            SHA256SUMS.txt
+          generate_release_notes: true

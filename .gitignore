@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+# 執行期產物
+nvd_cache.json
+.vscan_update_state.json
+vscan_report.*
+*.report.json
+examples/sample_report.*
+examples/sample_dashboard.html
+
+# --- VScanHostCheck (.NET) ---
+bin/
+obj/
+.vs/
+*.user
+publish/
+*.pfx
+*.cer
+*.snk
+*.p12

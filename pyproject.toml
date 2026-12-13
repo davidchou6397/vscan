@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vscan"
+version = "0.1.0"
+description = "系統風險評估工具：偵測 + 授權範圍內的非破壞性驗證 + 報告"
+requires-python = ">=3.11"
+license = { text = "Proprietary — All rights reserved" }
+# 核心只需標準函式庫；報告匯出等列為選用。
+dependencies = []
+
+[project.optional-dependencies]
+report = ["python-docx>=1.1", "reportlab>=4.0", "fonttools>=4.0"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["vscan*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

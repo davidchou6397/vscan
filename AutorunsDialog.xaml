@@ -1,0 +1,40 @@
+<Window x:Class="VScanHostCheck.AutorunsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:VScanHostCheck"
+        Title="自動啟動管理" Height="540" Width="760"
+        FontFamily="Microsoft JhengHei" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <local:StringToBrushConverter x:Key="BrushConv"/>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,10" Foreground="#444"
+                   Text="本機所有自動啟動／常駐項目（開機自啟機碼、啟動資料夾、自動啟動服務）。紅字為未簽章／非信任路徑的可疑項目。勾選後可停用（登錄機碼刪值、啟動檔改名、服務設為停用，皆可復原）。請確認非必要項目再停用。"/>
+
+        <ListBox Grid.Row="1" x:Name="ItemList" BorderBrush="#e0e0e0">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="4,6">
+                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" FontWeight="Bold"
+                                  Foreground="{Binding RiskColor, Converter={StaticResource BrushConv}}"
+                                  Content="{Binding Header}"/>
+                        <TextBlock Text="{Binding Detail}" Foreground="#666" Margin="22,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="只顯示可疑" Padding="14,6" Margin="0,0,8,0" Click="OnlySusp_Click"/>
+            <Button Content="全部顯示" Padding="14,6" Margin="0,0,8,0" Click="ShowAll_Click"/>
+            <Button Content="關閉" Padding="16,6" Margin="0,0,8,0" IsCancel="True"/>
+            <Button Content="停用所選" Padding="16,6" Click="Disable_Click" IsDefault="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

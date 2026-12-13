@@ -1,0 +1,14 @@
+# Core scanning + backend + agent run on the Python standard library alone.
+#
+# Report exporters need these (install for docx / pdf):
+python-docx>=1.1    # Word (.docx) report export
+reportlab>=4.0      # PDF report export (CJK)
+fonttools>=4.0      # pick the right CJK face when embedding a .ttc font in the PDF
+#
+# Optional integrations (install as needed):
+# yara-python       # YARA webshell/malware rules (malware_scanner)
+# pymetasploit3     # Metasploit check-only verification (verify/metasploit_runner)
+#
+# PDF Chinese font: embeds a CJK TrueType font if one is found. Install one on
+# the host, e.g. Debian/Ubuntu:  apt-get install fonts-noto-cjk
+# or point VSCAN_PDF_FONT at a .ttf/.ttc file.

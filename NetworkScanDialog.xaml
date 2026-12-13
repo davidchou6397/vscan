@@ -1,0 +1,39 @@
+<Window x:Class="VScanHostCheck.NetworkScanDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="掃描主機／網段（需授權）" Height="420" Width="560"
+        FontFamily="Microsoft JhengHei" WindowStartupLocation="CenterOwner">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="#444"
+                   Text="輸入要掃描的主機或網段（每行一個，或用逗號分隔）。例如：192.168.1.10、192.168.1.0/24、host.local。只做非破壞性的連線與 banner 偵測，不執行任何利用。"/>
+
+        <TextBox Grid.Row="1" x:Name="TargetsBox" AcceptsReturn="True" TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                 Text="192.168.1.0/24"/>
+
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <TextBlock Foreground="#888" FontSize="12"
+                       Text="預設掃常見埠（21/22/80/443/445/3389…）。CIDR 展開上限 1024 台。"/>
+            <CheckBox x:Name="FullPortsCheck" Margin="0,6,0,0"
+                      Content="全埠掃描 1–65535（很慢，建議只對少數主機）"/>
+        </StackPanel>
+
+        <CheckBox Grid.Row="3" x:Name="AuthCheck" Margin="0,12,0,0">
+            <TextBlock TextWrapping="Wrap"
+                       Text="我已獲授權掃描上述標的，並了解未經授權掃描他人網路可能違法。"/>
+        </CheckBox>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="取消" Padding="16,6" Margin="0,0,8,0" IsCancel="True"/>
+            <Button Content="開始掃描" Padding="16,6" Click="Start_Click" IsDefault="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

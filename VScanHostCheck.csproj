@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- 系統匣圖示（NotifyIcon）與氣泡通知用 WinForms，WPF 可並存。 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>VScanHostCheck</RootNamespace>
+    <AssemblyName>VScanHostCheck</AssemblyName>
+    <Version>0.2.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WMI 查詢（防毒、帳戶、更新紀錄）。登錄檔 API 於 net8.0-windows 內建。 -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <!-- DPAPI 落地加密（TPM 金鑰用 CNG，net8.0-windows 內建，不需套件）。 -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <!-- 讀取 Windows 事件紀錄（安全事件稽核）。 -->
+    <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- VScanGuard 是獨立的 NativeAOT 專案，不納入本 WPF 專案編譯。 -->
+    <Compile Remove="VScanGuard/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 啟用 WinForms（NotifyIcon）會把 System.Windows.Forms / System.Drawing 加入
+         隱含 using，導致 Application/Color/Timer 與 WPF、System.Threading 衝突（CS0104）。
+         移除這兩個隱含 using；唯一用到 WinForms 的 Tray/TrayIcon.cs 已自行明確 using。 -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>
